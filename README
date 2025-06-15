@@ -1,0 +1,60 @@
+SPIT(1)                     General Commands Manual                    SPIT(1)
+
+NAME
+     spit – atomically create file from standard input
+
+SYNOPSIS
+     spit [-n] [-e] [-m mode] [-u user] [-g group] [target] < input
+
+DESCRIPTION
+     spit copies standard input into a temporary file and then atomically
+     renames it to target.
+
+     The options are as follows:
+
+     -n      Don't overwrite target if it exists.
+
+     -e      Perform escape processing on the target file name.
+
+             The following escape codes are replaced (all numbers are written
+             in decimal):
+
+             %i      the inode number
+             %m      milliseconds since the epoch
+             %s      the file size in bytes
+             %%      a percent sign
+
+     -m mode
+             Set file permissions to mode (parsed as octal number).
+
+     -u user
+             Set file ownership to user or numeric uid.
+
+     -g group
+             Set file group ownership to group or numeric gid.
+
+EXIT STATUS
+     0       on success
+     1       when the file was not overwritten due to -n
+     3       when the command line was invalid
+     2       when some other error occured
+
+INTERNALS
+     On Linux, spit uses O_TMPFILE, linkat(2) and RENAME_NOREPLACE when
+     possible.
+
+SEE ALSO
+     install(1), sponge(1)
+
+AUTHORS
+     Leah Neukirchen <leah@vuxu.org>
+
+LICENSE
+     spit is in the public domain.
+
+     To the extent possible under law, the creator of this work has waived all
+     copyright and related or neighboring rights to this work.
+
+     http://creativecommons.org/publicdomain/zero/1.0/
+
+Void Linux                       June 15, 2025                      Void Linux

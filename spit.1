@@ -1,0 +1,95 @@
+.Dd June 15, 2025
+.Dt SPIT 1
+.Os
+.Sh NAME
+.Nm spit
+.Nd atomically create file from standard input
+.Sh SYNOPSIS
+.Nm
+.Op Fl n
+.Op Fl e
+.Op Fl m Ar mode
+.Op Fl u Ar user
+.Op Fl g Ar group
+.Op Ar target
+<
+.Ar input
+.Sh DESCRIPTION
+.Nm
+copies standard input into a temporary file and then atomically
+renames it to
+.Ar target .
+.Pp
+The options are as follows:
+.Bl -tag -width Ds
+.It Fl n
+Don't overwrite
+.Ar target
+if it exists.
+.It Fl e
+Perform escape processing on the
+.Ar target
+file name.
+.Pp
+The following escape codes are replaced (all numbers are written in decimal):
+.Pp
+.Bl -tag -compact -width Ds
+.It Li %i
+the inode number
+.It Li %m
+milliseconds since the epoch
+.It Li %s
+the file size in bytes
+.It Li %%
+a percent sign
+.El
+.Pp
+.It Fl m Ar mode
+Set file permissions to
+.Ar mode
+.Pq parsed as octal number .
+.It Fl u Ar user
+Set file ownership to
+.Ar user
+or numeric uid.
+.It Fl g Ar group
+Set file group ownership to
+.Ar group
+or numeric gid.
+.El
+.Sh EXIT STATUS
+.Bl -tag -compact -width Ds
+.It 0
+on success
+.It 1
+when the file was not overwritten due to
+.Fl n
+.It 3
+when the command line was invalid
+.It 2
+when some other error occured
+.El
+.Sh INTERNALS
+On Linux,
+.Nm
+uses
+.Dv O_TMPFILE ,
+.Xr linkat 2
+and
+.Dv RENAME_NOREPLACE
+when possible.
+.Sh SEE ALSO
+.Xr install 1 ,
+.Xr sponge 1
+.Sh AUTHORS
+.An Leah Neukirchen Aq Mt leah@vuxu.org
+.Sh LICENSE
+.Nm
+is in the public domain.
+.Pp
+To the extent possible under law,
+the creator of this work
+has waived all copyright and related or
+neighboring rights to this work.
+.Pp
+.Lk http://creativecommons.org/publicdomain/zero/1.0/
