@@ -4,13 +4,15 @@ NAME
      spit – atomically create file from standard input
 
 SYNOPSIS
-     spit [-n] [-e] [-m mode] [-u user] [-g group] [target] < input
+     spit [-ben] [-m mode] [-u user] [-g group] [target] < input
 
 DESCRIPTION
      spit copies standard input into a temporary file and then atomically
      renames it to target.
 
      The options are as follows:
+
+     -b      Backup target to target~ before overwriting it.
 
      -n      Don't overwrite target if it exists.
 

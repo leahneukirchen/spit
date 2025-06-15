@@ -25,6 +25,7 @@
 #include <time.h>
 #include <unistd.h>
 
+int bflag;
 int eflag;
 int nflag;
 
@@ -98,12 +99,27 @@ cleanup(void)
 		unlink(tmpname);
 }
 
+void backup(char *dest)
+{
+	if (bflag) {
+		char backup[PATH_MAX+1];
+		snprintf(backup, sizeof backup, "%s~", dest);
+		if (link(dest, backup) < 0) {
+			if (errno == ENOENT)
+				return; // target didn't exist, nothing to backup
+			fprintf(stderr, "backup link error: %s\n", strerror(errno));
+			exit(2);
+		}
+	}
+}
+
 int
 main(int argc, char *argv[])
 {
 	int c;
-	while ((c = getopt(argc, argv, "+eg:m:nu:")) != -1) {
+	while ((c = getopt(argc, argv, "+beg:m:nu:")) != -1) {
 		switch (c) {
+		case 'b': bflag++; break;
 		case 'e': eflag++; break;
 		case 'g':
 		{
@@ -293,6 +309,8 @@ main(int argc, char *argv[])
 				exit(2);
 			}
 
+			backup(dest);
+
 			if (rename(tmpname, dest) < 0) {
 				fprintf(stderr, "rename error: %s\n", strerror(errno));
 				exit(2);
@@ -303,6 +321,9 @@ main(int argc, char *argv[])
 #endif
 	} else {
 		close(fd);
+
+		backup(dest);
+
 		if (safe_rename(tmpname, dest) < 0) {
 			if (nflag && errno == EEXIST)
 				return 1;

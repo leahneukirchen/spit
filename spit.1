@@ -6,8 +6,7 @@
 .Nd atomically create file from standard input
 .Sh SYNOPSIS
 .Nm
-.Op Fl n
-.Op Fl e
+.Op Fl ben
 .Op Fl m Ar mode
 .Op Fl u Ar user
 .Op Fl g Ar group
@@ -22,6 +21,12 @@ renames it to
 .Pp
 The options are as follows:
 .Bl -tag -width Ds
+.It Fl b
+Backup
+.Ar target
+to
+.Ar target Ns Li ~
+before overwriting it.
 .It Fl n
 Don't overwrite
 .Ar target
@@ -43,7 +48,6 @@ the file size in bytes
 .It Li %%
 a percent sign
 .El
-.Pp
 .It Fl m Ar mode
 Set file permissions to
 .Ar mode
