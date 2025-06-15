@@ -176,11 +176,14 @@ main(int argc, char *argv[])
 			}
 			break;
 		}
+		case '?':
+			goto usage;
 		}
 	}
 
 	if (argc - optind != 1) {
-		fprintf(stderr, "usage\n");
+usage:
+		fprintf(stderr, "Usage: spit [-ben] [-m mode] [-u user] [-g group] [target] < input\n");
 		exit(3);
 	}
 
