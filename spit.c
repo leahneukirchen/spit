@@ -100,16 +100,33 @@ cleanup(void)
 		unlink(tmpname);
 }
 
-void backup(char *dest)
+void
+backup(char *dir, char *dest)
 {
 	if (bflag) {
 		char backup[PATH_MAX+1];
 		snprintf(backup, sizeof backup, "%s~", dest);
 		if (link(dest, backup) < 0) {
-			if (errno == ENOENT)
+			if (errno == ENOENT) {
 				return; // target didn't exist, nothing to backup
-			fprintf(stderr, "backup link error: %s\n", strerror(errno));
-			exit(2);
+			} else if (errno == EEXIST) {
+				// overwrite old backup
+				char tmpbackup[PATH_MAX];
+				for (int retries = 10; retries > 0; retries--) {
+					snprintf(tmpbackup, sizeof tmpbackup, "%s/.spit%08X~", dir, goodrand());
+					if (link(dest, tmpbackup) == 0)
+						break;
+					if (errno != EEXIST)
+						fprintf(stderr, "backup link error: %s\n", strerror(errno));
+				}
+				if (rename(tmpbackup, backup) < 0) {
+					fprintf(stderr, "backup rename error: %s\n", strerror(errno));
+					exit(2);
+				}
+			} else {
+				fprintf(stderr, "backup link error: %s\n", strerror(errno));
+				exit(2);
+			}
 		}
 	}
 }
@@ -314,7 +331,7 @@ usage:
 				exit(2);
 			}
 
-			backup(dest);
+			backup(dir, dest);
 
 			if (rename(tmpname, dest) < 0) {
 				fprintf(stderr, "rename error: %s\n", strerror(errno));
@@ -327,7 +344,7 @@ usage:
 	} else {
 		close(fd);
 
-		backup(dest);
+		backup(dir, dest);
 
 		if (safe_rename(tmpname, dest) < 0) {
 			if (nflag && errno == EEXIST)
