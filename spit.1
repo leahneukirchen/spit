@@ -1,4 +1,4 @@
-.Dd June 15, 2025
+.Dd June 26, 2025
 .Dt SPIT 1
 .Os
 .Sh NAME
@@ -6,7 +6,7 @@
 .Nd atomically create file from standard input
 .Sh SYNOPSIS
 .Nm
-.Op Fl ben
+.Op Fl benv
 .Op Fl m Ar mode
 .Op Fl u Ar user
 .Op Fl g Ar group
@@ -60,6 +60,8 @@ or numeric uid.
 Set file group ownership to
 .Ar group
 or numeric gid.
+.It Fl v
+Print target filename on success.
 .El
 .Sh EXIT STATUS
 .Bl -tag -compact -width Ds

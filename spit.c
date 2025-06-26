@@ -28,6 +28,7 @@
 int bflag;
 int eflag;
 int nflag;
+int vflag;
 
 int mode = -1;
 gid_t gid = -1;
@@ -117,7 +118,7 @@ int
 main(int argc, char *argv[])
 {
 	int c;
-	while ((c = getopt(argc, argv, "+beg:m:nu:")) != -1) {
+	while ((c = getopt(argc, argv, "+beg:m:nu:v")) != -1) {
 		switch (c) {
 		case 'b': bflag++; break;
 		case 'e': eflag++; break;
@@ -176,6 +177,7 @@ main(int argc, char *argv[])
 			}
 			break;
 		}
+		case 'v': vflag++; break;
 		case '?':
 			goto usage;
 		}
@@ -183,7 +185,7 @@ main(int argc, char *argv[])
 
 	if (argc - optind != 1) {
 usage:
-		fprintf(stderr, "Usage: spit [-ben] [-m mode] [-u user] [-g group] [target] < input\n");
+		fprintf(stderr, "Usage: spit [-benv] [-m mode] [-u user] [-g group] [target] < input\n");
 		exit(3);
 	}
 
@@ -336,6 +338,9 @@ usage:
 		}
 		*tmpname = 0;
 	}
+
+	if (vflag)
+		printf("%s\n", dest);
 
 	return 0;
 }

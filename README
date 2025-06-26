@@ -4,7 +4,7 @@ NAME
      spit – atomically create file from standard input
 
 SYNOPSIS
-     spit [-ben] [-m mode] [-u user] [-g group] [target] < input
+     spit [-benv] [-m mode] [-u user] [-g group] [target] < input
 
 DESCRIPTION
      spit copies standard input into a temporary file and then atomically
@@ -35,6 +35,8 @@ DESCRIPTION
      -g group
              Set file group ownership to group or numeric gid.
 
+     -v      Print target filename on success.
+
 EXIT STATUS
      0       on success
      1       when the file was not overwritten due to -n
@@ -59,4 +61,4 @@ LICENSE
 
      http://creativecommons.org/publicdomain/zero/1.0/
 
-Void Linux                       June 15, 2025                      Void Linux
+Void Linux                       June 26, 2025                      Void Linux
