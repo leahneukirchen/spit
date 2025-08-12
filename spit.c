@@ -216,7 +216,7 @@ main(int argc, char *argv[])
 
 	if (argc - optind != 1) {
 usage:
-		fprintf(stderr, "Usage: spit [-benv] [-m mode] [-u user] [-g group] [target] < input\n");
+		fprintf(stderr, "Usage: spit [-benv] [-m mode] [-u user] [-g group] target < input\n");
 		exit(3);
 	}
 

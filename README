@@ -4,7 +4,7 @@ NAME
      spit – atomically create file from standard input
 
 SYNOPSIS
-     spit [-benv] [-m mode] [-u user] [-g group] [target] < input
+     spit [-benv] [-m mode] [-u user] [-g group] target < input
 
 DESCRIPTION
      spit copies standard input into a temporary file and then atomically
