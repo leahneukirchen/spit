@@ -85,6 +85,20 @@ fallback:
 	return rename(old, new);
 }
 
+int
+link_fd(int fd, const char *dest)
+{
+	int r = linkat(fd, "", AT_FDCWD, dest, AT_EMPTY_PATH);
+	if (r < 0 && (errno == ENOENT || errno == EINVAL)) {
+		// unprivileged AT_EMPTY_PATH is not supported Kernel <6.10,
+		// but linking /proc/self/fd works.
+		char fdpath[32];
+		snprintf(fdpath, sizeof fdpath, "/proc/self/fd/%d", fd);
+		r = linkat(AT_FDCWD, fdpath, AT_FDCWD, dest, AT_SYMLINK_FOLLOW);
+	}
+	return r;
+}
+
 uint32_t
 goodrand()
 {
@@ -308,7 +322,7 @@ usage:
 
 	if (tmpfile) {
 #ifdef O_TMPFILE
-		if (linkat(fd, "", AT_FDCWD, dest, AT_EMPTY_PATH) < 0) {
+		if (link_fd(fd, dest) < 0) {
 			if (errno != EEXIST) {
 				fprintf(stderr, "linkat error: %s\n", strerror(errno));
 				exit(2);
@@ -322,7 +336,7 @@ usage:
 
 			for (int retries = 10; retries > 0; retries--) {
 				snprintf(tmpname, sizeof tmpname, "%s/.spit%08X", dir, goodrand());
-				if (linkat(fd, "", AT_FDCWD, tmpname, AT_EMPTY_PATH) == 0)
+				if (link_fd(fd, tmpname) == 0)
 					break;
 				if (errno == EEXIST)
 					continue;
@@ -330,6 +344,7 @@ usage:
 				fprintf(stderr, "linkat tmpfile error: %s\n", strerror(errno));
 				exit(2);
 			}
+// XXX too many retries
 
 			backup(dir, dest);
 
