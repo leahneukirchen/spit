@@ -1,10 +1,11 @@
 SPIT(1)                     General Commands Manual                    SPIT(1)
 
 NAME
-     spit – atomically create file from standard input
+     spit – atomically create a file with content
 
 SYNOPSIS
      spit [-benv] [-m mode] [-u user] [-g group] target < input
+     spit [-benv] [-m mode] [-u user] [-g group] -x target prog [args ...]
 
 DESCRIPTION
      spit copies standard input into a temporary file and then atomically
@@ -37,6 +38,11 @@ DESCRIPTION
 
      -v      Print target filename on success.
 
+     -x      Instead of copying standard input, use the standard output of the
+             command given by the arguments passed after target.  Do not
+             attempt to write to target if the command returns a non-zero exit
+             status or is terminated by a signal.
+
 EXIT STATUS
      0       on success
      1       when the file was not overwritten due to -n
@@ -61,4 +67,4 @@ LICENSE
 
      http://creativecommons.org/publicdomain/zero/1.0/
 
-Void Linux                       June 26, 2025                      Void Linux
+Void Linux                      August 12, 2025                     Void Linux

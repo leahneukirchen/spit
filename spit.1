@@ -1,9 +1,9 @@
-.Dd June 26, 2025
+.Dd August 12, 2025
 .Dt SPIT 1
 .Os
 .Sh NAME
 .Nm spit
-.Nd atomically create file from standard input
+.Nd atomically create a file with content
 .Sh SYNOPSIS
 .Nm
 .Op Fl benv
@@ -13,6 +13,15 @@
 .Ar target
 <
 .Ar input
+.Nm
+.Op Fl benv
+.Op Fl m Ar mode
+.Op Fl u Ar user
+.Op Fl g Ar group
+.Fl x
+.Ar target
+.Ar prog
+.Op Ar args ...
 .Sh DESCRIPTION
 .Nm
 copies standard input into a temporary file and then atomically
@@ -62,6 +71,13 @@ Set file group ownership to
 or numeric gid.
 .It Fl v
 Print target filename on success.
+.It Fl x
+Instead of copying standard input, use the standard output of the command given
+by the arguments passed after
+.Ar target .
+Do not attempt to write to
+.Ar target
+if the command returns a non-zero exit status or is terminated by a signal.
 .El
 .Sh EXIT STATUS
 .Bl -tag -compact -width Ds

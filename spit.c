@@ -22,6 +22,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -29,6 +30,7 @@ int bflag;
 int eflag;
 int nflag;
 int vflag;
+int xflag;
 
 int mode = -1;
 gid_t gid = -1;
@@ -149,7 +151,7 @@ int
 main(int argc, char *argv[])
 {
 	int c;
-	while ((c = getopt(argc, argv, "+beg:m:nu:v")) != -1) {
+	while ((c = getopt(argc, argv, "+beg:m:nu:vx")) != -1) {
 		switch (c) {
 		case 'b': bflag++; break;
 		case 'e': eflag++; break;
@@ -209,14 +211,16 @@ main(int argc, char *argv[])
 			break;
 		}
 		case 'v': vflag++; break;
+		case 'x': xflag++; break;
 		case '?':
 			goto usage;
 		}
 	}
 
-	if (argc - optind != 1) {
+	if (xflag ? argc - optind < 2 : argc - optind != 1) {
 usage:
 		fprintf(stderr, "Usage: spit [-benv] [-m mode] [-u user] [-g group] target < input\n");
+		fprintf(stderr, "       spit [-benv] [-m mode] [-u user] [-g group] -x target prog [args ...]\n");
 		exit(3);
 	}
 
@@ -242,17 +246,46 @@ usage:
 		exit(2);
 	}
 
-	ssize_t rd;
-	char buf[4*4096];
-	while ((rd = read(0, buf, sizeof buf))) {
-		if (rd < 0) {
-			fprintf(stderr, "read error: %s\n", strerror(errno));
+	if (xflag) {
+		pid_t child = fork();
+		if (child < 0) {
+			fprintf(stderr, "fork error: %s\n", strerror(errno));
+			exit(2);
+		} else if (child == 0) {
+			dup2(fd, 1);
+			close(fd);
+			execvp(argv[optind + 1], argv + optind + 1);
+			_exit(errno == ENOENT ? 127 : 126);
+		}
+
+		int wstatus;
+		if (waitpid(child, &wstatus, 0) < 0) {
+			fprintf(stderr, "waitpid error: %s\n", strerror(errno));
 			exit(2);
 		}
-		ssize_t wr = safe_write(fd, buf, rd);
-		if (wr < 0) {
-			fprintf(stderr, "write error: %s\n", strerror(errno));
-			exit(2);
+
+		if (WIFEXITED(wstatus) && WEXITSTATUS(wstatus) != 0) {
+			fprintf(stderr, "child returned non-zero exit status: %d\n",
+			    WEXITSTATUS(wstatus));
+			exit(WEXITSTATUS(wstatus));
+		} else if (WTERMSIG(wstatus)) {
+			fprintf(stderr, "child exited on signal %d\n",
+			    WTERMSIG(wstatus));
+			exit(128 + WTERMSIG(wstatus));
+		}
+	} else {
+		ssize_t rd;
+		char buf[4*4096];
+		while ((rd = read(0, buf, sizeof buf))) {
+			if (rd < 0) {
+				fprintf(stderr, "read error: %s\n", strerror(errno));
+				exit(2);
+			}
+			ssize_t wr = safe_write(fd, buf, rd);
+			if (wr < 0) {
+				fprintf(stderr, "write error: %s\n", strerror(errno));
+				exit(2);
+			}
 		}
 	}
 
