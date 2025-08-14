@@ -72,12 +72,15 @@ or numeric gid.
 .It Fl v
 Print target filename on success.
 .It Fl x
-Instead of copying standard input, use the standard output of the command given
-by the arguments passed after
+Instead of using standard input, store the standard output generated
+by the
+command
+.Ar prog
+into
 .Ar target .
-Do not attempt to write to
+This only creates/replaces
 .Ar target
-if the command returns a non-zero exit status or is terminated by a signal.
+when the command exited successfully.
 .El
 .Sh EXIT STATUS
 .Bl -tag -compact -width Ds
@@ -91,6 +94,13 @@ when the command line was invalid
 .It 2
 when some other error occured
 .El
+.Pp
+When
+.Fl x
+is used and the command execution fails,
+.Nm
+exits with the same exit status as
+.Ar prog .
 .Sh INTERNALS
 On Linux,
 .Nm
