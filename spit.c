@@ -128,7 +128,7 @@ backup(char *dir, char *dest)
 			} else if (errno == EEXIST) {
 				// overwrite old backup
 				char tmpbackup[PATH_MAX];
-				for (int retries = 10; retries > 0; retries--) {
+				while (1) {
 					snprintf(tmpbackup, sizeof tmpbackup, "%s/.spit%08X~", dir, goodrand());
 					if (link(dest, tmpbackup) == 0)
 						break;
@@ -367,7 +367,7 @@ usage:
 			// we can't use linkat to overwrite :(, so linkat to a
 			// temp name and then rename it
 
-			for (int retries = 10; retries > 0; retries--) {
+			while (1) {
 				snprintf(tmpname, sizeof tmpname, "%s/.spit%08X", dir, goodrand());
 				if (link_fd(fd, tmpname) == 0)
 					break;
@@ -377,7 +377,6 @@ usage:
 				fprintf(stderr, "linkat tmpfile error: %s\n", strerror(errno));
 				exit(2);
 			}
-// XXX too many retries
 
 			backup(dir, dest);
 
